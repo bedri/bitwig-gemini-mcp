@@ -210,6 +210,13 @@ async function executeTool(name, args) {
       return formatTextResponse(`Sent Create Audio Track command to Bitwig at position ${pos}.`);
     }
 
+    if (name === 'create_instrument_track') {
+      const { position } = args;
+      const pos = typeof position === 'number' ? position : -1;
+      await bitwigClient.send('/application/create_instrument_track', parseInt(pos, 10));
+      return formatTextResponse(`Sent Create Instrument Track command to Bitwig at position ${pos}.`);
+    }
+
     if (name === 'set_track_name') {
       const { track_index, name: newName } = args;
       if (typeof track_index !== 'number' || track_index < 0 || track_index >= 64) {
@@ -400,6 +407,16 @@ async function handleRequest(line) {
           {
             name: 'create_audio_track',
             description: 'Creates a new audio track in Bitwig Studio at the specified position.',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                position: { type: 'number', description: 'The index position to insert the track (use -1 to append at the end).' }
+              }
+            }
+          },
+          {
+            name: 'create_instrument_track',
+            description: 'Creates a new instrument track in Bitwig Studio at the specified position.',
             inputSchema: {
               type: 'object',
               properties: {
